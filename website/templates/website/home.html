@@ -1,0 +1,106 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OJIBU DENTAL CLINIC | Professional Dental Care</title>
+
+    <link rel="stylesheet" href="{% static 'website/css/style.css' %}">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            OJIBU <span>DENTAL CLINIC</span>
+        </div>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="#about">About</a>
+            <a href="#services">Services</a>
+            <a href="#contact">Contact</a>
+            <a href="#appointment" class="nav-button">
+                Book Appointment
+            </a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <p class="subtitle">YOUR SMILE, OUR PRIORITY</p>
+
+            <h1>
+                Professional Dental Care
+                For A Healthier Smile.
+            </h1>
+
+            <p>
+                Welcome to OJIBU DENTAL CLINIC.
+                Experience professional dental care
+                focused on your comfort and oral health.
+            </p>
+
+            <a href="#appointment" class="primary-button">
+                Book An Appointment
+            </a>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <h2>About The Dentist</h2>
+
+        <p>
+            Welcome to my professional dental practice.
+            I am committed to providing quality dental
+            care and helping patients maintain healthy smiles.
+        </p>
+    </section>
+
+    <section id="services" class="services">
+        <h2>Our Dental Services</h2>
+
+        <div class="service-container">
+            <div class="service-card">
+                <h3>Dental Consultation</h3>
+                <p>Professional assessment of your oral health.</p>
+            </div>
+
+            <div class="service-card">
+                <h3>Teeth Cleaning</h3>
+                <p>Professional cleaning to maintain oral hygiene.</p>
+            </div>
+
+            <div class="service-card">
+                <h3>Teeth Whitening</h3>
+                <p>Dental whitening services where appropriate.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="appointment" class="appointment">
+        <h2>Book An Appointment</h2>
+
+        <p>Contact us to arrange your dental consultation.</p>
+
+        <a href="#contact" class="primary-button">
+            Contact Us
+        </a>
+    </section>
+
+    <section id="contact" class="contact">
+        <h2>Contact OJIBU DENTAL CLINIC</h2>
+        <p>We look forward to hearing from you.</p>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 OJIBU DENTAL CLINIC. All rights reserved.</p>
+    </footer>
+
+    <script src="{% static 'website/js/script.js' %}"></script>
+
+</body>
+</html>
