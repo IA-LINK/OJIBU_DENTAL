@@ -1,0 +1,77 @@
+
+{% extends 'website/base.html' %}
+
+{% block title %}
+About Dr. John Ojibu | OJIBU DENTAL CLINIC
+{% endblock %}
+
+{% block content %}
+
+<section class="about-hero">
+
+    <div class="about-content">
+
+        <p class="subtitle">MEET YOUR DENTIST</p>
+
+        <h1>John Ojibu</h1>
+
+        <h3>Personal Dentist | OJIBU DENTAL CLINIC</h3>
+
+        <p>
+            Welcome to my professional dental website.
+            I am John Ojibu, dedicated to promoting
+            good oral health and providing quality
+            patient-focused dental care.
+        </p>
+
+        <p>
+            My goal is to create a comfortable environment
+            where patients can access dental information,
+            receive professional attention and make
+            informed decisions about their oral health.
+        </p>
+
+        <a href="{% url 'home' %}#appointment"
+           class="primary-button">
+            Book An Appointment
+        </a>
+
+    </div>
+
+</section>
+
+<section class="qualification">
+
+    <h2>My Professional Commitment</h2>
+
+    <div class="qualification-container">
+
+        <div class="qualification-card">
+            <h3>Patient Care</h3>
+            <p>
+                Promoting patient comfort and
+                oral health awareness.
+            </p>
+        </div>
+
+        <div class="qualification-card">
+            <h3>Professional Service</h3>
+            <p>
+                Committed to quality and responsible
+                dental care.
+            </p>
+        </div>
+
+        <div class="qualification-card">
+            <h3>Oral Health Education</h3>
+            <p>
+                Helping patients understand the importance
+                of maintaining good oral hygiene.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
