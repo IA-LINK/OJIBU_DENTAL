@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Appointment Submitted</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f6f8;
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .success {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 40px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #087c83;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            color: white;
+            background: #087c83;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="success">
+
+    <h1>Appointment Request Received!</h1>
+
+    <p>
+        Thank you for contacting OJIBU DENTAL CLINIC.
+        Your appointment request has been submitted.
+        The clinic will contact you to confirm your appointment.
+    </p>
+
+    <a href="{% url 'appointment' %}">
+        Book Another Appointment
+    </a>
+
+</div>
+
+</body>
+</html>
