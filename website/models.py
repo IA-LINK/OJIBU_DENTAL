@@ -36,3 +36,5 @@ class Appointment(models.Model):
 
     class Meta:
         ordering = ['appointment_date', 'appointment_time']
+        verbose_name = 'Patient Appointment'
+        verbose_name_plural = 'Patient Appointments'

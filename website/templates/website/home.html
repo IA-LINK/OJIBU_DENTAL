@@ -1,106 +1,319 @@
 
-{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>OJIBU DENTAL CLINIC | Professional Dental Care</title>
+         
+    <title>OJIBU DENTAL CLINIC</title>
 
-    <link rel="stylesheet" href="{% static 'website/css/style.css' %}">
+     {% load static %}
+    <link rel="stylesheet"
+      href="{% static 'website/css/style.css' %}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .logo {
+            color: #087c83;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #333;
+            margin-left: 25px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #087c83;
+        }
+
+        .hero {
+            min-height: 480px;
+            background: linear-gradient(
+                120deg,
+                #087c83,
+                #064f68
+            );
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .hero h1 {
+            font-size: 45px;
+            max-width: 750px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            max-width: 650px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background: white;
+            color: #087c83;
+            padding: 14px 28px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .section {
+            padding: 70px 8%;
+            text-align: center;
+        }
+
+        .section h2 {
+            color: #087c83;
+            font-size: 30px;
+            margin-bottom: 20px;
+        }
+
+        .about p {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .services {
+            background: #f1f7f8;
+        }
+
+        .service-container {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(220px, 1fr)
+            );
+            gap: 25px;
+            margin-top: 35px;
+        }
+
+        .service-card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .service-card h3 {
+            color: #087c83;
+            margin-bottom: 12px;
+        }
+
+        .appointment {
+            background: #087c83;
+            color: white;
+        }
+
+        .appointment h2 {
+            color: white;
+        }
+
+        .appointment .btn {
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        footer {
+            background: #073e4c;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media (max-width: 650px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav a {
+                margin: 8px;
+                display: inline-block;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <header class="navbar">
+
+{% load static %}
+
+<header>
+    <div class="container nav-container">
+
         <div class="logo">
-            OJIBU <span>DENTAL CLINIC</span>
+            OJIBU DENTAL CLINIC
         </div>
 
         <nav>
-            <a href="/">Home</a>
+            <a href="{% url 'home' %}">Home</a>
             <a href="#about">About</a>
             <a href="#services">Services</a>
             <a href="#contact">Contact</a>
-            <a href="#appointment" class="nav-button">
+            <a href="{% url 'appointment' %}" class="btn">
                 Book Appointment
             </a>
         </nav>
-    </header>
 
-    <section class="hero">
-        <div class="hero-content">
-            <p class="subtitle">YOUR SMILE, OUR PRIORITY</p>
+    </div>
+</header>
 
-            <h1>
-                Professional Dental Care
-                For A Healthier Smile.
-            </h1>
 
+<section class="hero">
+
+    <h1>
+        Welcome to OJIBU DENTAL CLINIC
+    </h1>
+
+    <p>
+        Your dental care journey starts here.
+        Contact our clinic to request an appointment
+        and learn about our available dental services.
+    </p>
+
+    <a href="{% url 'appointment' %}" class="btn">
+        Book an Appointment
+    </a>
+
+</section>
+
+<section class="section about" id="about">
+
+    <h2>About Our Clinic</h2>
+
+    <p>
+        OJIBU DENTAL CLINIC is committed to providing
+        a welcoming environment for individuals seeking
+        dental care. We aim to make it easy for visitors
+        to contact the clinic and request appointments.
+    </p>
+
+</section>
+
+<section class="section services" id="services">
+
+    <h2>Our Services</h2>
+
+    <p>
+        Explore the dental services offered by our clinic.
+        Please contact us to confirm availability.
+    </p>
+
+    <div class="service-container">
+
+        <div class="service-card">
+            <h3>Dental Consultation</h3>
             <p>
-                Welcome to OJIBU DENTAL CLINIC.
-                Experience professional dental care
-                focused on your comfort and oral health.
+                Request an appointment to discuss your
+                dental concerns.
             </p>
-
-            <a href="#appointment" class="primary-button">
-                Book An Appointment
-            </a>
         </div>
-    </section>
 
-    <section id="about" class="about">
-        <h2>About The Dentist</h2>
-
-        <p>
-            Welcome to my professional dental practice.
-            I am committed to providing quality dental
-            care and helping patients maintain healthy smiles.
-        </p>
-    </section>
-
-    <section id="services" class="services">
-        <h2>Our Dental Services</h2>
-
-        <div class="service-container">
-            <div class="service-card">
-                <h3>Dental Consultation</h3>
-                <p>Professional assessment of your oral health.</p>
-            </div>
-
-            <div class="service-card">
-                <h3>Teeth Cleaning</h3>
-                <p>Professional cleaning to maintain oral hygiene.</p>
-            </div>
-
-            <div class="service-card">
-                <h3>Teeth Whitening</h3>
-                <p>Dental whitening services where appropriate.</p>
-            </div>
+        <div class="service-card">
+            <h3>Oral Health Assessment</h3>
+            <p>
+                Ask about an assessment of your
+                oral health.
+            </p>
         </div>
-    </section>
 
-    <section id="appointment" class="appointment">
-        <h2>Book An Appointment</h2>
+        <div class="service-card">
+            <h3>Dental Care</h3>
+            <p>
+                Contact the clinic to enquire about
+                available dental care services.
+            </p>
+        </div>
 
-        <p>Contact us to arrange your dental consultation.</p>
+        <div class="service-card">
+            <h3>Appointment Booking</h3>
+            <p>
+                Submit an appointment request
+                through our online booking system.
+            </p>
+        </div>
 
-        <a href="#contact" class="primary-button">
-            Contact Us
-        </a>
-    </section>
+    </div>
 
-    <section id="contact" class="contact">
-        <h2>Contact OJIBU DENTAL CLINIC</h2>
-        <p>We look forward to hearing from you.</p>
-    </section>
+</section>
 
-    <footer>
-        <p>&copy; 2026 OJIBU DENTAL CLINIC. All rights reserved.</p>
-    </footer>
+<section class="section appointment">
 
-    <script src="{% static 'website/js/script.js' %}"></script>
+    <h2>Need an Appointment?</h2>
+
+    <p>
+        Take the next step by submitting an
+        appointment request online.
+    </p>
+
+    <a href="{% url 'appointment' %}" class="btn">
+        Book Now
+    </a>
+
+</section>
+
+<section class="section" id="contact">
+
+    <h2>Contact Our Clinic</h2>
+
+    <p>
+        OJIBU DENTAL CLINIC
+    </p>
+
+    <p>
+        Contact us for enquiries and appointment requests.
+    </p>
+
+    <a href="{% url 'appointment' %}">
+        Request an Appointment
+    </a>
+
+</section>
+
+<footer>
+
+    <p>
+        &copy; 2026 OJIBU DENTAL CLINIC.
+        All Rights Reserved.
+    </p>
+
+</footer>
 
 </body>
 </html>
