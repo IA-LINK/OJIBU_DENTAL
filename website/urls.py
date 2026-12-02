@@ -18,4 +18,10 @@ urlpatterns = [
         views.appointment_success,
         name='appointment_success'
     ),
+    
+    path(
+    'staff/appointments/',
+    views.appointment_dashboard,
+    name='appointment_dashboard'
+    ),
 ]
