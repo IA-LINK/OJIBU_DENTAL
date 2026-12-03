@@ -1,7 +1,7 @@
 
 from django.contrib import admin, messages
 from .models import Appointment
-
+from .notifications import send_appointment_notification
 
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
@@ -43,39 +43,60 @@ class AppointmentAdmin(admin.ModelAdmin):
         'complete_appointments',
     ]
 
+
     @admin.action(description='Approve selected appointments')
     def approve_appointments(self, request, queryset):
 
-        updated = queryset.update(status='Approved')
+        updated = 0
+
+        for appointment in queryset:
+            if appointment.status != 'Approved':
+
+                appointment.status = 'Approved'
+
+                appointment.save(
+                    update_fields=['status']
+                )
+
+                send_appointment_notification(
+                    appointment,
+                    'approved'
+                )
+
+                updated += 1
 
         self.message_user(
             request,
-            f'{updated} appointment(s) approved successfully.',
+            f'{updated} appointment(s) approved.',
             messages.SUCCESS
         )
 
     @admin.action(description='Cancel selected appointments')
     def cancel_appointments(self, request, queryset):
 
-        updated = queryset.update(status='Cancelled')
+        updated = 0
+
+        for appointment in queryset:
+            if appointment.status != 'Cancelled':
+
+                appointment.status = 'Cancelled'
+
+                appointment.save(
+                    update_fields=['status']
+                )
+
+                send_appointment_notification(
+                    appointment,
+                    'cancelled'
+                )
+
+                updated += 1
 
         self.message_user(
             request,
             f'{updated} appointment(s) cancelled.',
             messages.WARNING
         )
-
-    @admin.action(description='Mark selected appointments as completed')
-    def complete_appointments(self, request, queryset):
-
-        updated = queryset.update(status='Completed')
-
-        self.message_user(
-            request,
-            f'{updated} appointment(s) completed.',
-            messages.SUCCESS
-        )
-
 
 admin.site.site_header = 'OJIBU DENTAL CLINIC ADMINISTRATION'
 

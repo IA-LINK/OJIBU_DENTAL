@@ -1,27 +1,19 @@
 
 from django.urls import path
 from . import views
+from .views import update_appointment_status
 
 urlpatterns = [
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),
 
 
+    path('appointment/', views.appointment, name='appointment'),
+    path('appointment/success/', views.appointment_success, name='appointment_success'),
+    path('staff/appointments/', views.appointment_dashboard, name='appointment_dashboard'),
     path(
-        'appointment/',
-        views.appointment,
-        name='appointment'
-    ),
-
-    path(
-        'appointment/success/',
-        views.appointment_success,
-        name='appointment_success'
-    ),
-    
-    path(
-    'staff/appointments/',
-    views.appointment_dashboard,
-    name='appointment_dashboard'
-    ),
+    'staff/appointments/<int:appointment_id>/update/',
+    update_appointment_status,
+    name='update_appointment_status'
+),
 ]
