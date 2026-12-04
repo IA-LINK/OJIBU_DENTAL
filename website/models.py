@@ -29,6 +29,13 @@ class Appointment(models.Model):
         default='Pending'
     )
 
+    reminder_sent = models.BooleanField(default=False)
+    
+    reminder_sent_at = models.DateTimeField(
+    null=True,
+    blank=True
+    )
+    
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
