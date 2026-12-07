@@ -297,3 +297,36 @@ def appointment_calendar(request):
         'website/appointment_calendar.html',
         context
     )
+
+
+from django.contrib.admin.views.decorators import staff_member_required
+from django.shortcuts import render
+from django.utils import timezone
+
+from website.models import Appointment
+
+
+@staff_member_required
+def reminder_dashboard(request):
+    today = timezone.localdate()
+
+    reminders = Appointment.objects.filter(
+        appointment_date__gte=today
+    ).order_by("appointment_date", "appointment_time")
+
+    context = {
+        "reminders": reminders,
+        "total_reminders": reminders.count(),
+        "sent_reminders": reminders.filter(
+            reminder_sent=True
+        ).count(),
+        "pending_reminders": reminders.filter(
+            reminder_sent=False
+        ).count(),
+    }
+
+    return render(
+        request,
+        "website/reminder_dashboard.html",
+        context
+    )

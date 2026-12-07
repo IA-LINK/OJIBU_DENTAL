@@ -16,4 +16,10 @@ urlpatterns = [
     update_appointment_status,
     name='update_appointment_status'
 ),
+path(
+    "staff/reminders/",
+    views.reminder_dashboard,
+    name="reminder_dashboard"
+),
+
 ]

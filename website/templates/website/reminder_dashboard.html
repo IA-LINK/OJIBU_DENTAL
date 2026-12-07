@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reminder Dashboard | OJIBU DENTAL CLINIC</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #123b60;
+        }
+
+        .cards {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 180px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .card h2 {
+            color: #087e8b;
+            font-size: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #123b60;
+            color: white;
+        }
+
+        .sent {
+            color: green;
+            font-weight: bold;
+        }
+
+        .pending {
+            color: #c07800;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>OJIBU DENTAL CLINIC</h1>
+    <h3>Appointment Reminder Dashboard</h3>
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Total Reminders</p>
+            <h2>{{ total_reminders }}</h2>
+        </div>
+
+        <div class="card">
+            <p>Sent Reminders</p>
+            <h2>{{ sent_reminders }}</h2>
+        </div>
+
+        <div class="card">
+            <p>Pending Reminders</p>
+            <h2>{{ pending_reminders }}</h2>
+        </div>
+
+    </div>
+
+    <h2>Reminder Records</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Email</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for appointment in reminders %}
+            <tr>
+                <td>{{ appointment.full_name }}</td>
+                <td>{{ appointment.email }}</td>
+                <td>{{ appointment.appointment_date }}</td>
+                <td>{{ appointment.appointment_time }}</td>
+
+                <td>
+                    {% if appointment.reminder_sent %}
+                        <span class="sent">Sent</span>
+                    {% else %}
+                        <span class="pending">Pending</span>
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="5">No reminder records available.</td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>
