@@ -8,7 +8,7 @@ from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.core.paginator import Paginator
 from django.db.models import Q
-
+import calendar
 from .forms import AppointmentForm
 from .models import Appointment
 from .notifications import send_appointment_notification
@@ -233,3 +233,67 @@ def update_appointment_status(request, appointment_id):
         )
 
     return redirect('appointment_dashboard')
+
+@staff_member_required
+def appointment_calendar(request):
+    today = timezone.localdate()
+
+    selected_date = request.GET.get(
+        'date',
+        today.isoformat()
+    )
+
+    try:
+        selected_date = date.fromisoformat(selected_date)
+    except ValueError:
+        selected_date = today
+
+    view_type = request.GET.get('view', 'month')
+
+    appointments = Appointment.objects.all().order_by(
+        'appointment_date',
+        'appointment_time'
+    )
+
+    if view_type == 'day':
+        appointments = appointments.filter(
+            appointment_date=selected_date
+        )
+
+    elif view_type == 'week':
+        start_date = selected_date - timedelta(
+            days=selected_date.weekday()
+        )
+        end_date = start_date + timedelta(days=6)
+
+        appointments = appointments.filter(
+            appointment_date__range=(start_date, end_date)
+        )
+
+    else:
+        view_type = 'month'
+
+        start_date = selected_date.replace(day=1)
+        last_day = calendar.monthrange(
+            selected_date.year,
+            selected_date.month
+        )[1]
+
+        end_date = selected_date.replace(day=last_day)
+
+        appointments = appointments.filter(
+            appointment_date__range=(start_date, end_date)
+        )
+
+    context = {
+        'appointments': appointments,
+        'selected_date': selected_date,
+        'view_type': view_type,
+        'today': today,
+    }
+
+    return render(
+        request,
+        'website/appointment_calendar.html',
+        context
+    )
