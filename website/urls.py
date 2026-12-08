@@ -21,5 +21,16 @@ path(
     views.reminder_dashboard,
     name="reminder_dashboard"
 ),
+path(
+    "staff/patients/",
+    views.patient_list,
+    name="patient_list"
+),
+
+path(
+    "staff/patients/<str:email>/",
+    views.patient_detail,
+    name="patient_detail"
+),
 
 ]

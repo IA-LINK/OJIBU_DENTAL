@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Patient Management | OJIBU DENTAL CLINIC</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #123b60;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        input {
+            padding: 12px;
+            width: 65%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #087e8b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #123b60;
+            color: white;
+        }
+
+        a {
+            color: #087e8b;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>OJIBU DENTAL CLINIC</h1>
+    <h2>Patient Management</h2>
+
+    <div class="card">
+        <h3>Total Patient Records: {{ total_patients }}</h3>
+    </div>
+
+    <div class="card">
+
+        <form method="GET">
+            <input
+                type="text"
+                name="search"
+                placeholder="Search patient by name, email or phone"
+                value="{{ search_query }}"
+            >
+
+            <button type="submit">Search</button>
+        </form>
+
+    </div>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Patient Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for patient in patients %}
+
+            <tr>
+                <td>{{ patient.full_name }}</td>
+                <td>{{ patient.email }}</td>
+                <td>{{ patient.phone }}</td>
+
+                <td>
+                    <a href="{% url 'patient_detail' patient.email %}">
+                        View Profile
+                    </a>
+                </td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="4">No patients found.</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</body>
+</html>

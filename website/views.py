@@ -330,3 +330,58 @@ def reminder_dashboard(request):
         "website/reminder_dashboard.html",
         context
     )
+
+
+@staff_member_required
+def patient_list(request):
+    search_query = request.GET.get("search", "")
+
+    patients = Appointment.objects.all()
+
+    if search_query:
+        patients = patients.filter(
+            Q(full_name__icontains=search_query) |
+            Q(email__icontains=search_query) |
+            Q(phone__icontains=search_query)
+        )
+
+    patients = patients.order_by("full_name").distinct()
+
+    context = {
+        "patients": patients,
+        "search_query": search_query,
+        "total_patients": patients.values(
+            "email"
+        ).distinct().count(),
+    }
+
+    return render(
+        request,
+        "website/patient_list.html",
+        context
+    )
+
+
+@staff_member_required
+def patient_detail(request, email):
+    patient_appointments = Appointment.objects.filter(
+        email=email
+    ).order_by("-appointment_date", "-appointment_time")
+
+    patient = patient_appointments.first()
+
+    if patient is None:
+        from django.http import Http404
+        raise Http404("Patient not found")
+
+    context = {
+        "patient": patient,
+        "appointments": patient_appointments,
+        "total_appointments": patient_appointments.count(),
+    }
+
+    return render(
+        request,
+        "website/patient_detail.html",
+        context
+    )
