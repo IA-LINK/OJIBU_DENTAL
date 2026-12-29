@@ -48,4 +48,11 @@ path(
     views.edit_patient,
     name='edit_patient'
 ),
+
+path(
+    'patients/<uuid:patient_id>/medical-history/add/',
+    views.add_medical_history,
+    name='add_medical_history'
+),
+
 ]

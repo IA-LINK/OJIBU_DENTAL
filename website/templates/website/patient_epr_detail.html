@@ -46,6 +46,17 @@
             background: #123b60;
             color: white;
         }
+        .medical-history-card {
+    background: #f4f8fa;
+    border-left: 4px solid #087f8c;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 6px;
+}
+
+.medical-history-card h3 {
+    color: #087f8c;
+}
     </style>
 </head>
 
@@ -136,6 +147,46 @@
         Back to Patient Management
     </a>
 
+    <a href="{% url 'edit_patient' patient.patient_id %}">
+    Edit Patient Profile
+    </a>
+
+    <hr>
+
+<h2>Medical History</h2>
+
+<a href="{% url 'add_medical_history' patient.patient_id %}">
+    + Add Medical History
+</a>
+
+{% if medical_histories %}
+
+    {% for history in medical_histories %}
+
+        <div class="medical-history-card">
+
+            <h3>{{ history.title }}</h3>
+
+            <p>{{ history.description|linebreaksbr }}</p>
+
+            <p>
+                <strong>Recorded by:</strong>
+                {{ history.recorded_by|default:"Not specified" }}
+            </p>
+
+            <small>
+                Recorded on: {{ history.created_at|date:"d M Y, h:i A" }}
+            </small>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>No medical history has been recorded for this patient.</p>
+
+{% endif %}
 </div>
 
 </body>

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from django import forms
 from django.utils import timezone
 
-from .models import Appointment, Patient
+from .models import Appointment, Patient, MedicalHistory
 
 
 class AppointmentForm(forms.ModelForm):
@@ -232,5 +232,33 @@ class PatientProfileForm(forms.ModelForm):
                 'class': 'form-control',
                 'rows': 3,
                 'placeholder': 'Enter residential address'
+            }),
+        }
+
+class MedicalHistoryForm(forms.ModelForm):
+
+    class Meta:
+        model = MedicalHistory
+        fields = [
+            'title',
+            'description',
+            'recorded_by',
+        ]
+
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter medical record title',
+            }),
+
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 5,
+                'placeholder': 'Enter medical history details',
+            }),
+
+            'recorded_by': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Staff name',
             }),
         }

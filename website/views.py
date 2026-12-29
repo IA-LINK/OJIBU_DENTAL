@@ -9,11 +9,14 @@ from django.utils import timezone
 from django.core.paginator import Paginator
 from django.db.models import Q
 import calendar
-from .forms import AppointmentForm
-from .models import Appointment
+from .models import Appointment, Patient
 from .notifications import send_appointment_notification
-from .forms import PatientRegistrationForm, PatientProfileForm
-from .models import Patient
+from .forms import (
+    AppointmentForm,
+    PatientRegistrationForm,
+    PatientProfileForm,
+    MedicalHistoryForm,
+)
 
 # ==========================================
 # PUBLIC WEBSITE VIEWS
@@ -413,7 +416,6 @@ def register_patient(request):
 
 @staff_member_required
 def patient_epr_detail(request, patient_id):
-
     patient = get_object_or_404(
         Patient,
         patient_id=patient_id
@@ -424,9 +426,14 @@ def patient_epr_detail(request, patient_id):
         "-appointment_time"
     )
 
+    medical_histories = patient.medical_histories.all().order_by(
+        "-created_at"
+    )
+
     context = {
         "patient": patient,
         "appointments": appointments,
+        "medical_histories": medical_histories,
     }
 
     return render(
@@ -472,5 +479,43 @@ def edit_patient(request, patient_id):
         {
             "form": form,
             "patient": patient
+        }
+    )
+
+@staff_member_required
+def add_medical_history(request, patient_id):
+
+    patient = get_object_or_404(
+        Patient,
+        patient_id=patient_id
+    )
+
+    if request.method == "POST":
+        form = MedicalHistoryForm(request.POST)
+
+        if form.is_valid():
+            medical_history = form.save(commit=False)
+            medical_history.patient = patient
+            medical_history.save()
+
+            messages.success(
+                request,
+                "Medical history added successfully."
+            )
+
+            return redirect(
+                "patient_epr_detail",
+                patient_id=patient.patient_id
+            )
+
+    else:
+        form = MedicalHistoryForm()
+
+    return render(
+        request,
+        "website/add_medical_history.html",
+        {
+            "form": form,
+            "patient": patient,
         }
     )
