@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Patient EPR | OJIBU DENTAL CLINIC</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        h1, h2 {
+            color: #123b60;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #123b60;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>OJIBU DENTAL CLINIC</h1>
+    <h2>Electronic Patient Record</h2>
+
+    <div class="card">
+
+        <h3>{{ patient.full_name }}</h3>
+
+        <p>
+            <strong>Patient ID:</strong>
+            {{ patient.patient_id }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ patient.email|default:"Not provided" }}
+        </p>
+
+        <p>
+            <strong>Phone:</strong>
+            {{ patient.phone }}
+        </p>
+
+        <p>
+            <strong>Date of Birth:</strong>
+            {{ patient.date_of_birth|default:"Not provided" }}
+        </p>
+
+        <p>
+            <strong>Address:</strong>
+            {{ patient.address|default:"Not provided" }}
+        </p>
+
+        <p>
+            <strong>Registered:</strong>
+            {{ patient.created_at }}
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Appointment History</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for appointment in appointments %}
+
+                <tr>
+                    <td>{{ appointment.appointment_date }}</td>
+                    <td>{{ appointment.appointment_time }}</td>
+                    <td>{{ appointment.status }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3">
+                        No linked appointments found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a href="{% url 'patient_list' %}">
+        Back to Patient Management
+    </a>
+
+</div>
+
+</body>
+</html>

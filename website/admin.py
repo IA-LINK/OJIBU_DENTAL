@@ -2,6 +2,8 @@
 from django.contrib import admin, messages
 from .models import Appointment
 from .notifications import send_appointment_notification
+from .models import Patient
+
 
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
@@ -103,3 +105,27 @@ admin.site.site_header = 'OJIBU DENTAL CLINIC ADMINISTRATION'
 admin.site.site_title = 'OJIBU DENTAL ADMIN'
 
 admin.site.index_title = 'Patient Appointment Management'
+
+
+@admin.register(Patient)
+class PatientAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "patient_id",
+        "full_name",
+        "email",
+        "phone",
+        "created_at",
+    )
+
+    search_fields = (
+        "full_name",
+        "email",
+        "phone",
+    )
+
+    readonly_fields = (
+        "patient_id",
+        "created_at",
+        "updated_at",
+    )

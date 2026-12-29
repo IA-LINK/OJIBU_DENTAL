@@ -12,7 +12,8 @@ import calendar
 from .forms import AppointmentForm
 from .models import Appointment
 from .notifications import send_appointment_notification
-
+from .forms import PatientRegistrationForm
+from .models import Patient
 
 # ==========================================
 # PUBLIC WEBSITE VIEWS
@@ -334,9 +335,10 @@ def reminder_dashboard(request):
 
 @staff_member_required
 def patient_list(request):
-    search_query = request.GET.get("search", "")
 
-    patients = Appointment.objects.all()
+    search_query = request.GET.get("search", "").strip()
+
+    patients = Patient.objects.all()
 
     if search_query:
         patients = patients.filter(
@@ -345,14 +347,12 @@ def patient_list(request):
             Q(phone__icontains=search_query)
         )
 
-    patients = patients.order_by("full_name").distinct()
+    patients = patients.order_by("full_name")
 
     context = {
         "patients": patients,
         "search_query": search_query,
-        "total_patients": patients.values(
-            "email"
-        ).distinct().count(),
+        "total_patients": patients.count(),
     }
 
     return render(
@@ -383,5 +383,54 @@ def patient_detail(request, email):
     return render(
         request,
         "website/patient_detail.html",
+        context
+    )
+
+
+@staff_member_required
+def register_patient(request):
+
+    if request.method == "POST":
+        form = PatientRegistrationForm(request.POST)
+
+        if form.is_valid():
+            patient = form.save()
+
+            return redirect(
+                "patient_epr_detail",
+                patient_id=patient.patient_id
+            )
+
+    else:
+        form = PatientRegistrationForm()
+
+    return render(
+        request,
+        "website/register_patient.html",
+        {"form": form}
+    )
+
+
+@staff_member_required
+def patient_epr_detail(request, patient_id):
+
+    patient = get_object_or_404(
+        Patient,
+        patient_id=patient_id
+    )
+
+    appointments = patient.appointments.all().order_by(
+        "-appointment_date",
+        "-appointment_time"
+    )
+
+    context = {
+        "patient": patient,
+        "appointments": appointments,
+    }
+
+    return render(
+        request,
+        "website/patient_epr_detail.html",
         context
     )

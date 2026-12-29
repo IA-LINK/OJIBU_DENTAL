@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from django import forms
 from django.utils import timezone
 
-from .models import Appointment
+from .models import Appointment, Patient
 
 
 class AppointmentForm(forms.ModelForm):
@@ -63,21 +63,22 @@ class AppointmentForm(forms.ModelForm):
         if not appointment_date or not appointment_time:
             return cleaned_data
 
-        today = timezone.localdate()
-
-        # Reject appointments in the past.
         requested_datetime = datetime.combine(
             appointment_date,
             appointment_time
         )
 
-        current_datetime = timezone.localtime().replace(tzinfo=None)
+        current_datetime = timezone.localtime().replace(
+            tzinfo=None
+        )
 
+        # Reject appointments in the past.
         if requested_datetime <= current_datetime:
             raise forms.ValidationError(
                 'Please select a future appointment date and time.'
             )
 
+        # Clinic working hours.
         # Monday to Friday: 9 AM to 5 PM.
         # Saturday: 9 AM to 1 PM.
         # Sunday: Closed.
@@ -103,9 +104,9 @@ class AppointmentForm(forms.ModelForm):
                 'The clinic is closed on Sundays.'
             )
 
+        # Each appointment lasts 30 minutes.
         appointment_end = (
-            datetime.combine(appointment_date, appointment_time)
-            + timedelta(minutes=30)
+            requested_datetime + timedelta(minutes=30)
         )
 
         if (
@@ -129,12 +130,15 @@ class AppointmentForm(forms.ModelForm):
             )
 
         for existing in existing_appointments:
+
             existing_start = datetime.combine(
                 existing.appointment_date,
                 existing.appointment_time
             )
 
-            existing_end = existing_start + timedelta(minutes=30)
+            existing_end = (
+                existing_start + timedelta(minutes=30)
+            )
 
             if (
                 requested_datetime < existing_end
@@ -146,3 +150,45 @@ class AppointmentForm(forms.ModelForm):
                 )
 
         return cleaned_data
+
+
+class PatientRegistrationForm(forms.ModelForm):
+
+    class Meta:
+        model = Patient
+
+        fields = [
+            'full_name',
+            'email',
+            'phone',
+            'date_of_birth',
+            'address',
+        ]
+
+        widgets = {
+            'full_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': "Enter patient's full name"
+            }),
+
+            'email': forms.EmailInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter email address'
+            }),
+
+            'phone': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter phone number'
+            }),
+
+            'date_of_birth': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date'
+            }),
+
+            'address': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'placeholder': 'Enter residential address'
+            }),
+        }

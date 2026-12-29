@@ -11,11 +11,7 @@ urlpatterns = [
     path('appointment/', views.appointment, name='appointment'),
     path('appointment/success/', views.appointment_success, name='appointment_success'),
     path('staff/appointments/', views.appointment_dashboard, name='appointment_dashboard'),
-    path(
-    'staff/appointments/<int:appointment_id>/update/',
-    update_appointment_status,
-    name='update_appointment_status'
-),
+    path('staff/appointments/<int:appointment_id>/update/', update_appointment_status, name='update_appointment_status'),
 path(
     "staff/reminders/",
     views.reminder_dashboard,
@@ -33,4 +29,17 @@ path(
     name="patient_detail"
 ),
 
+path(
+    "staff/patients/register/",
+    views.register_patient,
+    name="register_patient"
+),
+
+path(
+    "staff/patients/epr/<uuid:patient_id>/",
+    views.patient_epr_detail,
+    name="patient_epr_detail"
+),
+path(
+    'patients/register/', views.register_patient, name='register_patient'),
 ]
