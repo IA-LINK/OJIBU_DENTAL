@@ -42,4 +42,10 @@ path(
 ),
 path(
     'patients/register/', views.register_patient, name='register_patient'),
+
+path(
+    'patients/<uuid:patient_id>/edit/',
+    views.edit_patient,
+    name='edit_patient'
+),
 ]

@@ -192,3 +192,45 @@ class PatientRegistrationForm(forms.ModelForm):
                 'placeholder': 'Enter residential address'
             }),
         }
+
+
+class PatientProfileForm(forms.ModelForm):
+
+    class Meta:
+        model = Patient
+
+        fields = [
+            'full_name',
+            'email',
+            'phone',
+            'date_of_birth',
+            'address',
+        ]
+
+        widgets = {
+            'full_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': "Enter patient's full name"
+            }),
+
+            'email': forms.EmailInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter email address'
+            }),
+
+            'phone': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter phone number'
+            }),
+
+            'date_of_birth': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date'
+            }),
+
+            'address': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'placeholder': 'Enter residential address'
+            }),
+        }

@@ -12,7 +12,7 @@ import calendar
 from .forms import AppointmentForm
 from .models import Appointment
 from .notifications import send_appointment_notification
-from .forms import PatientRegistrationForm
+from .forms import PatientRegistrationForm, PatientProfileForm
 from .models import Patient
 
 # ==========================================
@@ -433,4 +433,44 @@ def patient_epr_detail(request, patient_id):
         request,
         "website/patient_epr_detail.html",
         context
+    )
+
+
+@staff_member_required
+def edit_patient(request, patient_id):
+
+    patient = get_object_or_404(
+        Patient,
+        patient_id=patient_id
+    )
+
+    if request.method == "POST":
+        form = PatientProfileForm(
+            request.POST,
+            instance=patient
+        )
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                "Patient profile updated successfully."
+            )
+
+            return redirect(
+                "patient_epr_detail",
+                patient_id=patient.patient_id
+            )
+
+    else:
+        form = PatientProfileForm(instance=patient)
+
+    return render(
+        request,
+        "website/edit_patient.html",
+        {
+            "form": form,
+            "patient": patient
+        }
     )
