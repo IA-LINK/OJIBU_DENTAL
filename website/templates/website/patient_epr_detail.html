@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,31 +46,40 @@
             background: #123b60;
             color: white;
         }
+
         .medical-history-card {
-    background: #f4f8fa;
-    border-left: 4px solid #087f8c;
-    padding: 15px;
-    margin: 15px 0;
-    border-radius: 6px;
-}
+            background: #f4f8fa;
+            border-left: 4px solid #087f8c;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
 
-.medical-history-card h3 {
-    color: #087f8c;
-}
+        .medical-history-card h3 {
+            color: #087f8c;
+        }
 
-.edit-btn {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 9px 15px;
-    background: #087f8c;
-    color: white;
-    text-decoration: none;
-    border-radius: 5px;
-}
+        .edit-btn {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 9px 15px;
+            background: #087f8c;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
 
-.edit-btn:hover {
-    background: #05636d;
-}
+        .edit-btn:hover {
+            background: #05636d;
+        }
+
+        .action-link {
+            display: inline-block;
+            margin: 8px 8px 8px 0;
+            color: #087f8c;
+            text-decoration: none;
+            font-weight: bold;
+        }
     </style>
 </head>
 
@@ -81,6 +90,7 @@
     <h1>OJIBU DENTAL CLINIC</h1>
     <h2>Electronic Patient Record</h2>
 
+    <!-- Patient Profile -->
     <div class="card">
 
         <h3>{{ patient.full_name }}</h3>
@@ -115,8 +125,14 @@
             {{ patient.created_at }}
         </p>
 
+        <a href="{% url 'edit_patient' patient.patient_id %}"
+           class="action-link">
+            Edit Patient Profile
+        </a>
+
     </div>
 
+    <!-- Appointment History -->
     <div class="card">
 
         <h2>Appointment History</h2>
@@ -135,19 +151,19 @@
 
                 {% for appointment in appointments %}
 
-                <tr>
-                    <td>{{ appointment.appointment_date }}</td>
-                    <td>{{ appointment.appointment_time }}</td>
-                    <td>{{ appointment.status }}</td>
-                </tr>
+                    <tr>
+                        <td>{{ appointment.appointment_date }}</td>
+                        <td>{{ appointment.appointment_time }}</td>
+                        <td>{{ appointment.status }}</td>
+                    </tr>
 
                 {% empty %}
 
-                <tr>
-                    <td colspan="3">
-                        No linked appointments found.
-                    </td>
-                </tr>
+                    <tr>
+                        <td colspan="3">
+                            No linked appointments found.
+                        </td>
+                    </tr>
 
                 {% endfor %}
 
@@ -157,89 +173,63 @@
 
     </div>
 
-    <a href="{% url 'patient_list' %}">
+    <!-- Medical History -->
+    <div class="card">
+
+        <h2>Medical History</h2>
+
+        <a href="{% url 'add_medical_history' patient.patient_id %}"
+           class="action-link">
+            + Add Medical History
+        </a>
+
+        {% if medical_histories %}
+
+            {% for history in medical_histories %}
+
+                <div class="medical-history-card">
+
+                    <h3>{{ history.title }}</h3>
+
+                    <p>
+                        {{ history.description|linebreaksbr }}
+                    </p>
+
+                    <p>
+                        <strong>Recorded by:</strong>
+                        {{ history.recorded_by|default:"Not specified" }}
+                    </p>
+
+                    <small>
+                        Recorded on:
+                        {{ history.created_at|date:"d M Y, h:i A" }}
+                    </small>
+
+                    <br>
+
+                    <a href="{% url 'edit_medical_history' patient.patient_id history.pk %}"
+                       class="edit-btn">
+                        Edit Medical History
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No medical history has been recorded for this patient.</p>
+
+        {% endif %}
+
+    </div>
+
+    <a href="{% url 'patient_list' %}" class="action-link">
         Back to Patient Management
     </a>
-
-    <a href="{% url 'edit_patient' patient.patient_id %}">
-    Edit Patient Profile
-    </a>
-
-    <hr>
-
-<h2>Medical History</h2>
-
-<a href="{% url 'add_medical_history' patient.patient_id %}">
-    + Add Medical History
-</a>
-
-
-{% if medical_histories %}
-
-    {% for history in medical_histories %}
-
-        <div class="medical-history-card">
-
-            <h3>{{ history.title }}</h3>
-
-            <p>{{ history.description|linebreaksbr }}</p>
-
-            <p>
-                <strong>Recorded by:</strong>
-                {{ history.recorded_by|default:"Not specified" }}
-            </p>
-
-            <small>
-                Recorded on:
-                {{ history.created_at|date:"d M Y, h:i A" }}
-            </small>
-
-<hr>
-
-<h2>Medical History</h2>
-
-<a href="{% url 'add_medical_history' patient.patient_id %}">
-    + Add Medical History
-</a>
-
-{% if medical_histories %}
-
-    {% for history in medical_histories %}
-
-        <div class="medical-history-card">
-
-            <h3>{{ history.title }}</h3>
-
-            <p>{{ history.description|linebreaksbr }}</p>
-
-            <p>
-                <strong>Recorded by:</strong>
-                {{ history.recorded_by|default:"Not specified" }}
-            </p>
-
-            <small>
-                Recorded on:
-                {{ history.created_at|date:"d M Y, h:i A" }}
-            </small>
-
-            <br>
-
-            <a href="{% url 'edit_medical_history' patient.patient_id history.pk %}"
-               class="edit-btn">
-                Edit Medical History
-            </a>
-
-        </div>
-
-    {% endfor %}
-
-{% else %}
-
-    <p>No medical history has been recorded for this patient.</p>
-
-{% endif %}
 
 </div>
 
 </body>
 </html>
+```
