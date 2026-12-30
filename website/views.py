@@ -7,7 +7,8 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Q, Count
+from django.utils.dateparse import parse_date
 import calendar
 from .models import Appointment, Patient, MedicalHistory
 from .forms import MedicalHistoryForm
@@ -347,9 +348,14 @@ def reminder_dashboard(request):
 def patient_list(request):
 
     search_query = request.GET.get("search", "").strip()
+    start_date_value = request.GET.get("start_date", "").strip()
+    end_date_value = request.GET.get("end_date", "").strip()
 
-    patients = Patient.objects.all()
+    patients = Patient.objects.annotate(
+        appointment_count=Count("appointments")
+    )
 
+    # Search by patient name, email or phone.
     if search_query:
         patients = patients.filter(
             Q(full_name__icontains=search_query) |
@@ -357,11 +363,27 @@ def patient_list(request):
             Q(phone__icontains=search_query)
         )
 
+    # Filter by registration date.
+    start_date = parse_date(start_date_value)
+    end_date = parse_date(end_date_value)
+
+    if start_date:
+        patients = patients.filter(
+            created_at__date__gte=start_date
+        )
+
+    if end_date:
+        patients = patients.filter(
+            created_at__date__lte=end_date
+        )
+
     patients = patients.order_by("full_name")
 
     context = {
         "patients": patients,
         "search_query": search_query,
+        "start_date": start_date_value,
+        "end_date": end_date_value,
         "total_patients": patients.count(),
     }
 
@@ -370,7 +392,6 @@ def patient_list(request):
         "website/patient_list.html",
         context
     )
-
 
 @staff_member_required
 def patient_detail(request, email):
