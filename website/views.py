@@ -14,6 +14,18 @@ import calendar
 from .models import Appointment, Patient, MedicalHistory
 from .forms import MedicalHistoryForm
 from .notifications import send_appointment_notification
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+)
+from io import BytesIO
+
 from .forms import (
     AppointmentForm,
     PatientRegistrationForm,
@@ -659,3 +671,98 @@ def export_patients_csv(request):
         ])
 
     return response
+
+@staff_member_required
+def export_patients_pdf(request):
+
+    patients = Patient.objects.annotate(
+        appointment_count=Count("appointments")
+    ).order_by("full_name")
+
+    buffer = BytesIO()
+
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=landscape(A4),
+        rightMargin=25,
+        leftMargin=25,
+        topMargin=30,
+        bottomMargin=30,
+    )
+
+    styles = getSampleStyleSheet()
+    elements = []
+
+    elements.append(
+        Paragraph(
+            "OJIBU DENTAL CLINIC",
+            styles["Title"]
+        )
+    )
+
+    elements.append(
+        Paragraph(
+            "Patient Records Report",
+            styles["Heading2"]
+        )
+    )
+
+    elements.append(Spacer(1, 20))
+
+    data = [[
+        "Patient Name",
+        "Email",
+        "Phone",
+        "Date of Birth",
+        "Registered",
+        "Appointments",
+    ]]
+
+    for patient in patients:
+        data.append([
+            patient.full_name,
+            patient.email or "Not provided",
+            patient.phone,
+            str(patient.date_of_birth or "Not provided"),
+            patient.created_at.strftime("%d %b %Y"),
+            str(patient.appointment_count),
+        ])
+
+    table = Table(
+        data,
+        repeatRows=1,
+        colWidths=[130, 150, 90, 90, 90, 85],
+    )
+
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#123b60")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+        ("TOPPADDING", (0, 0), (-1, 0), 12),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1),
+         [colors.white, colors.HexColor("#f0f4f8")]),
+    ]))
+
+    elements.append(table)
+
+    document.build(elements)
+
+    pdf = buffer.getvalue()
+    buffer.close()
+
+    response = HttpResponse(
+        content_type="application/pdf"
+    )
+
+    response["Content-Disposition"] = (
+        'attachment; filename="ojibu_dental_patients.pdf"'
+    )
+
+    response.write(pdf)
+
+    return response
+    
