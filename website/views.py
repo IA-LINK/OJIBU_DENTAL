@@ -9,7 +9,8 @@ from django.utils import timezone
 from django.core.paginator import Paginator
 from django.db.models import Q
 import calendar
-from .models import Appointment, Patient
+from .models import Appointment, Patient, MedicalHistory
+from .forms import MedicalHistoryForm
 from .notifications import send_appointment_notification
 from .forms import (
     AppointmentForm,
@@ -508,5 +509,51 @@ def add_medical_history(request, patient_id):
         {
             "form": form,
             "patient": patient,
+        }
+    )
+
+@staff_member_required
+def edit_medical_history(request, patient_id, history_id):
+
+    patient = get_object_or_404(
+        Patient,
+        patient_id=patient_id
+    )
+
+    medical_history = get_object_or_404(
+        MedicalHistory,
+        id=history_id,
+        patient=patient
+    )
+
+    if request.method == "POST":
+        form = MedicalHistoryForm(
+            request.POST,
+            instance=medical_history
+        )
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                "Medical history updated successfully."
+            )
+
+            return redirect(
+                "patient_epr_detail",
+                patient_id=patient.patient_id
+            )
+
+    else:
+        form = MedicalHistoryForm(instance=medical_history)
+
+    return render(
+        request,
+        "website/edit_medical_history.html",
+        {
+            "form": form,
+            "patient": patient,
+            "medical_history": medical_history,
         }
     )
