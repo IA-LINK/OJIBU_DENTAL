@@ -949,3 +949,50 @@ def audit_log_dashboard(request):
         "website/audit_log_dashboard.html",
         context
     )
+
+@staff_member_required
+def export_audit_logs_csv(request):
+
+    # Only superusers or staff with audit-log viewing permission
+    # can export audit records.
+    if not (
+        request.user.is_superuser
+        or request.user.has_perm("website.view_auditlog")
+    ):
+        raise PermissionDenied
+
+    audit_logs = AuditLog.objects.select_related(
+        "staff_user"
+    ).all().order_by("-created_at")
+
+    response = HttpResponse(
+        content_type="text/csv"
+    )
+
+    response["Content-Disposition"] = (
+        'attachment; filename="clinic_audit_logs.csv"'
+    )
+
+    writer = csv.writer(response)
+
+    writer.writerow([
+        "Staff User",
+        "Action",
+        "Record Type",
+        "Record ID",
+        "Description",
+        "Date and Time",
+    ])
+
+    for log in audit_logs:
+        writer.writerow([
+            log.staff_user.username if log.staff_user else "Unknown",
+            log.action,
+            log.record_type,
+            log.record_id,
+            log.description,
+            log.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+        ])
+
+    return response
+    

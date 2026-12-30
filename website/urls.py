@@ -86,5 +86,9 @@ path(
     views.audit_log_dashboard,
     name="audit_log_dashboard",
 ),
-
+path(
+    "staff/audit-logs/export/",
+    views.export_audit_logs_csv,
+    name="export_audit_logs_csv"
+),
 ]
