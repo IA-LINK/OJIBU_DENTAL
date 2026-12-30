@@ -367,26 +367,14 @@ def patient_list(request):
 
 @staff_member_required
 def patient_detail(request, email):
-    patient_appointments = Appointment.objects.filter(
+    patient = get_object_or_404(
+        Patient,
         email=email
-    ).order_by("-appointment_date", "-appointment_time")
+    )
 
-    patient = patient_appointments.first()
-
-    if patient is None:
-        from django.http import Http404
-        raise Http404("Patient not found")
-
-    context = {
-        "patient": patient,
-        "appointments": patient_appointments,
-        "total_appointments": patient_appointments.count(),
-    }
-
-    return render(
-        request,
-        "website/patient_detail.html",
-        context
+    return redirect(
+        "patient_epr_detail",
+        patient_id=patient.patient_id
     )
 
 
