@@ -179,6 +179,7 @@ def appointment_dashboard(request):
 # APPOINTMENT STATUS MANAGEMENT
 # ==========================================
 
+
 @staff_member_required
 @require_POST
 def update_appointment_status(request, appointment_id):
@@ -202,19 +203,14 @@ def update_appointment_status(request, appointment_id):
             request,
             'Invalid appointment status.'
         )
-
         return redirect('appointment_dashboard')
 
-    # Update appointment status
+    # Update appointment status.
     appointment_record.status = new_status
+    appointment_record.save(update_fields=['status'])
 
-    appointment_record.save(
-        update_fields=['status']
-    )
-
-    # Send email notification for approval or cancellation
+    # Send email notification for approval or cancellation.
     if new_status in ['Approved', 'Cancelled']:
-
         try:
             send_appointment_notification(
                 appointment_record,
@@ -238,6 +234,13 @@ def update_appointment_status(request, appointment_id):
         messages.success(
             request,
             'Appointment successfully marked as completed.'
+        )
+
+    # Return to the patient's EPR when the appointment is linked.
+    if appointment_record.patient:
+        return redirect(
+            'patient_epr_detail',
+            patient_id=appointment_record.patient.patient_id
         )
 
     return redirect('appointment_dashboard')
