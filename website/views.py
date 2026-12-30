@@ -1,19 +1,21 @@
-import csv
-from django.http import HttpResponse
-from datetime import timedelta
 
+import csv
+import calendar
+
+from datetime import date, timedelta
+from io import BytesIO
+
+from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Q, Count
 from django.utils.dateparse import parse_date
-import calendar
-from .models import Appointment, Patient, MedicalHistory, AuditLog
-from .forms import MedicalHistoryForm
-from .notifications import send_appointment_notification
+
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import getSampleStyleSheet
@@ -24,7 +26,13 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
-from io import BytesIO
+
+from .models import (
+    Appointment,
+    Patient,
+    MedicalHistory,
+    AuditLog,
+)
 
 from .forms import (
     AppointmentForm,
@@ -32,6 +40,14 @@ from .forms import (
     PatientProfileForm,
     MedicalHistoryForm,
 )
+
+from .notifications import send_appointment_notification
+
+from django.contrib.admin.views.decorators import staff_member_required
+from django.shortcuts import render
+from django.utils import timezone
+
+from website.models import Appointment
 
 # ==========================================
 # PUBLIC WEBSITE VIEWS
@@ -324,13 +340,6 @@ def appointment_calendar(request):
     )
 
 
-from django.contrib.admin.views.decorators import staff_member_required
-from django.shortcuts import render
-from django.utils import timezone
-
-from website.models import Appointment
-
-
 @staff_member_required
 def reminder_dashboard(request):
     today = timezone.localdate()
@@ -539,7 +548,6 @@ def edit_patient(request, patient_id):
             "patient": patient
         }
     )
-    
 @staff_member_required
 def add_medical_history(request, patient_id):
 
@@ -555,6 +563,19 @@ def add_medical_history(request, patient_id):
             medical_history = form.save(commit=False)
             medical_history.patient = patient
             medical_history.save()
+
+            # Record medical history creation.
+            AuditLog.objects.create(
+                staff_user=request.user,
+                action="CREATE",
+                record_type="Medical History",
+                record_id=str(medical_history.id),
+                description=(
+                    f"Added medical history '{medical_history.title}' "
+                    f"for patient {patient.full_name} "
+                    f"(Patient ID: {patient.patient_id})"
+                )
+            )
 
             messages.success(
                 request,
@@ -577,7 +598,6 @@ def add_medical_history(request, patient_id):
             "patient": patient,
         }
     )
-
 @staff_member_required
 def edit_medical_history(request, patient_id, history_id):
 
@@ -600,6 +620,20 @@ def edit_medical_history(request, patient_id, history_id):
 
         if form.is_valid():
             form.save()
+
+            # Record medical history update.
+            AuditLog.objects.create(
+                staff_user=request.user,
+                action="UPDATE",
+                record_type="Medical History",
+                record_id=str(medical_history.id),
+                description=(
+                    f"Updated medical history "
+                    f"'{medical_history.title}' "
+                    f"for patient {patient.full_name} "
+                    f"(Patient ID: {patient.patient_id})"
+                )
+            )
 
             messages.success(
                 request,
@@ -625,9 +659,14 @@ def edit_medical_history(request, patient_id, history_id):
     )
 
 
+
 @staff_member_required
 def delete_medical_history(request, patient_id, history_id):
-    patient = get_object_or_404(Patient, patient_id=patient_id)
+
+    patient = get_object_or_404(
+        Patient,
+        patient_id=patient_id
+    )
 
     medical_history = get_object_or_404(
         MedicalHistory,
@@ -636,11 +675,30 @@ def delete_medical_history(request, patient_id, history_id):
     )
 
     if request.method == "POST":
-        medical_history.delete()
+
+        history_title = medical_history.title
+        history_record_id = str(medical_history.id)
+
+        with transaction.atomic():
+
+            AuditLog.objects.create(
+                staff_user=request.user,
+                action="DELETE",
+                record_type="Medical History",
+                record_id=history_record_id,
+                description=(
+                    f"Deleted medical history "
+                    f"'{history_title}' "
+                    f"for patient {patient.full_name} "
+                    f"(Patient ID: {patient.patient_id})"
+                )
+            )
+
+            medical_history.delete()
 
         messages.success(
             request,
-            "Medical history record deleted successfully."
+            "Medical history deleted successfully."
         )
 
         return redirect(
@@ -794,3 +852,100 @@ def export_patients_pdf(request):
     response.write(pdf)
 
     return response
+
+
+from django.core.exceptions import PermissionDenied
+
+
+def audit_log_dashboard(request):
+
+    # Only superusers or staff with audit viewing permission.
+    if not (
+        request.user.is_authenticated
+        and (
+            request.user.is_superuser
+            or request.user.has_perm("website.view_auditlog")
+        )
+    ):
+        raise PermissionDenied
+
+    audit_logs = AuditLog.objects.select_related(
+        "staff_user"
+    ).all()
+
+    # Search filters.
+    search_query = request.GET.get("search", "").strip()
+    action_filter = request.GET.get("action", "").strip()
+    record_type_filter = request.GET.get(
+        "record_type", ""
+    ).strip()
+
+    start_date_value = request.GET.get(
+        "start_date", ""
+    ).strip()
+
+    end_date_value = request.GET.get(
+        "end_date", ""
+    ).strip()
+
+    if search_query:
+        audit_logs = audit_logs.filter(
+            Q(staff_user__username__icontains=search_query) |
+            Q(record_type__icontains=search_query) |
+            Q(record_id__icontains=search_query) |
+            Q(description__icontains=search_query)
+        )
+
+    # Filter by action.
+    allowed_actions = dict(AuditLog.ACTION_CHOICES)
+
+    if action_filter in allowed_actions:
+        audit_logs = audit_logs.filter(
+            action=action_filter
+        )
+    else:
+        action_filter = ""
+
+    # Filter by record type.
+    if record_type_filter:
+        audit_logs = audit_logs.filter(
+            record_type__iexact=record_type_filter
+        )
+
+    # Filter by date.
+    start_date = parse_date(start_date_value)
+    end_date = parse_date(end_date_value)
+
+    if start_date:
+        audit_logs = audit_logs.filter(
+            created_at__date__gte=start_date
+        )
+
+    if end_date:
+        audit_logs = audit_logs.filter(
+            created_at__date__lte=end_date
+        )
+
+    # Paginate audit records.
+    paginator = Paginator(audit_logs, 25)
+
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        "page_obj": page_obj,
+        "audit_logs": page_obj.object_list,
+        "search_query": search_query,
+        "action_filter": action_filter,
+        "record_type_filter": record_type_filter,
+        "start_date": start_date_value,
+        "end_date": end_date_value,
+        "total_logs": paginator.count,
+        "action_choices": AuditLog.ACTION_CHOICES,
+    }
+
+    return render(
+        request,
+        "website/audit_log_dashboard.html",
+        context
+    )

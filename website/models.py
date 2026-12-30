@@ -5,6 +5,7 @@ from django.db import models
 
 from django.conf import settings
 
+
 class Patient(models.Model):
 
     patient_id = models.UUIDField(
@@ -127,15 +128,16 @@ class Appointment(models.Model):
 class AuditLog(models.Model):
 
     ACTION_CHOICES = [
-        ('CREATE', 'Created'),
-        ('UPDATE', 'Updated'),
-        ('DELETE', 'Deleted'),
-        ('APPROVE', 'Approved'),
-        ('CANCEL', 'Cancelled'),
-        ('COMPLETE', 'Completed'),
-        ('LOGIN', 'Logged In'),
-        ('OTHER', 'Other'),
-    ]
+    ('CREATE', 'Created'),
+    ('UPDATE', 'Updated'),
+    ('DELETE', 'Deleted'),
+    ('VIEW', 'Viewed'),
+    ('APPROVE', 'Approved'),
+    ('CANCEL', 'Cancelled'),
+    ('COMPLETE', 'Completed'),
+    ('LOGIN', 'Logged In'),
+    ('OTHER', 'Other'),
+]
 
     staff_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,

@@ -75,4 +75,16 @@ path(
     delete_medical_history,
     name='delete_medical_history'
 ),
+path(
+    "patients/<str:patient_id>/medical-history/<int:history_id>/delete/",
+    views.delete_medical_history,
+    name="delete_medical_history",
+),
+
+path(
+    "staff/audit-logs/",
+    views.audit_log_dashboard,
+    name="audit_log_dashboard",
+),
+
 ]

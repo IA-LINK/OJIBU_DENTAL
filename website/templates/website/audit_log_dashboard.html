@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Clinic Audit Logs</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f4f7fa;
+        }
+
+        h1 {
+            color: #123b60;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            margin: 5px;
+        }
+
+        button {
+            background: #123b60;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #123b60;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f5f8;
+        }
+
+        .pagination {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>OJIBU DENTAL CLINIC</h1>
+
+    <h2>Clinic Audit Logs</h2>
+
+    <p>
+        Total Audit Records: <strong>{{ total_logs }}</strong>
+    </p>
+
+    <div class="filters">
+
+        <form method="GET">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search staff, patient or record..."
+                value="{{ search_query }}"
+            >
+
+            <select name="action">
+                <option value="">All Actions</option>
+
+                {% for value, label in action_choices %}
+                    <option
+                        value="{{ value }}"
+                        {% if action_filter == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <input
+                type="text"
+                name="record_type"
+                placeholder="Record type"
+                value="{{ record_type_filter }}"
+            >
+
+            <label>From:</label>
+
+            <input
+                type="date"
+                name="start_date"
+                value="{{ start_date }}"
+            >
+
+            <label>To:</label>
+
+            <input
+                type="date"
+                name="end_date"
+                value="{{ end_date }}"
+            >
+
+            <button type="submit">Filter Logs</button>
+
+            <a href="{% url 'audit_log_dashboard' %}">
+                Clear Filters
+            </a>
+
+        </form>
+
+    </div>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Staff User</th>
+                    <th>Action</th>
+                    <th>Record Type</th>
+                    <th>Record ID</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for log in audit_logs %}
+
+                    <tr>
+                        <td>
+                            {{ log.staff_user|default:"Unknown" }}
+                        </td>
+
+                        <td>{{ log.get_action_display }}</td>
+
+                        <td>{{ log.record_type }}</td>
+
+                        <td>{{ log.record_id }}</td>
+
+                        <td>{{ log.description }}</td>
+
+                        <td>
+                            {{ log.created_at|date:"d M Y, H:i" }}
+                        </td>
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="6">
+                            No audit records found.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+            <a href="?page=1&search={{ search_query|urlencode }}&action={{ action_filter|urlencode }}&record_type={{ record_type_filter|urlencode }}&start_date={{ start_date }}&end_date={{ end_date }}">
+                First
+            </a>
+
+            <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query|urlencode }}&action={{ action_filter|urlencode }}&record_type={{ record_type_filter|urlencode }}&start_date={{ start_date }}&end_date={{ end_date }}">
+                Previous
+            </a>
+        {% endif %}
+
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&search={{ search_query|urlencode }}&action={{ action_filter|urlencode }}&record_type={{ record_type_filter|urlencode }}&start_date={{ start_date }}&end_date={{ end_date }}">
+                Next
+            </a>
+
+            <a href="?page={{ page_obj.paginator.num_pages }}&search={{ search_query|urlencode }}&action={{ action_filter|urlencode }}&record_type={{ record_type_filter|urlencode }}&start_date={{ start_date }}&end_date={{ end_date }}">
+                Last
+            </a>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
