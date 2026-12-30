@@ -37,33 +37,36 @@ def about(request):
 # ==========================================
 
 def appointment(request):
-    """Allow patients to submit appointment requests."""
 
-    if request.method == 'POST':
+    if request.method == "POST":
         form = AppointmentForm(request.POST)
 
         if form.is_valid():
-            appointment_record = form.save()
+            appointment = form.save(commit=False)
 
-            # Send appointment received notification
-            try:
-                send_appointment_notification(
-                    appointment_record,
-                    'received'
-                )
-            except Exception:
-                # Appointment remains saved if email fails.
-                pass
+            # Find an existing patient using their email
+            patient = Patient.objects.filter(
+                email__iexact=appointment.email
+            ).first()
 
-            return redirect('appointment_success')
+            # Link appointment to registered patient
+            if patient:
+                appointment.patient = patient
+
+            appointment.save()
+
+            # Send appointment notification
+            send_appointment_notification(appointment,"new")
+
+            return redirect("appointment_success")
 
     else:
         form = AppointmentForm()
 
     return render(
         request,
-        'website/appointment.html',
-        {'form': form}
+        "website/appointment.html",
+        {"form": form}
     )
 
 
