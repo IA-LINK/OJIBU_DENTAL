@@ -1,7 +1,7 @@
 
 from django.urls import path
 from . import views
-from .views import update_appointment_status
+from .views import update_appointment_status, delete_medical_history
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -59,5 +59,10 @@ path(
     'staff/patients/<uuid:patient_id>/medical-history/<int:history_id>/edit/',
     views.edit_medical_history,
     name='edit_medical_history'
+),
+path(
+    'staff/patients/<uuid:patient_id>/medical-history/<int:history_id>/delete/',
+    delete_medical_history,
+    name='delete_medical_history'
 ),
 ]

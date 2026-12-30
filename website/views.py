@@ -557,3 +557,37 @@ def edit_medical_history(request, patient_id, history_id):
             "medical_history": medical_history,
         }
     )
+
+
+@staff_member_required
+def delete_medical_history(request, patient_id, history_id):
+    patient = get_object_or_404(Patient, patient_id=patient_id)
+
+    medical_history = get_object_or_404(
+        MedicalHistory,
+        id=history_id,
+        patient=patient
+    )
+
+    if request.method == "POST":
+        medical_history.delete()
+
+        messages.success(
+            request,
+            "Medical history record deleted successfully."
+        )
+
+        return redirect(
+            "patient_epr_detail",
+            patient_id=patient.patient_id
+        )
+
+    return render(
+        request,
+        "website/delete_medical_history.html",
+        {
+            "patient": patient,
+            "medical_history": medical_history,
+        }
+    )
+

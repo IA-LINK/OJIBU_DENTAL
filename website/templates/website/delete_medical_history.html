@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Medical History | OJIBU DENTAL CLINIC</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #b42318;
+        }
+
+        .record {
+            background: #f4f7fb;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+
+        button {
+            background: #b42318;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .cancel {
+            display: inline-block;
+            margin-left: 10px;
+            color: #087f8c;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>Confirm Medical History Deletion</h2>
+
+    <p>
+        Are you sure you want to permanently delete this medical history
+        record?
+    </p>
+
+    <div class="record">
+        <h3>{{ medical_history.title }}</h3>
+
+        <p>{{ medical_history.description }}</p>
+
+        <p>
+            <strong>Patient:</strong>
+            {{ patient.full_name }}
+        </p>
+
+        <p>
+            <strong>Recorded by:</strong>
+            {{ medical_history.recorded_by|default:"Not specified" }}
+        </p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit">Yes, Delete Record</button>
+
+        <a
+            href="{% url 'patient_epr_detail' patient.patient_id %}"
+            class="cancel"
+        >
+            Cancel
+        </a>
+    </form>
+
+</div>
+</body>
+</html>
