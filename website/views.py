@@ -11,7 +11,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q, Count
 from django.utils.dateparse import parse_date
 import calendar
-from .models import Appointment, Patient, MedicalHistory
+from .models import Appointment, Patient, MedicalHistory, AuditLog
 from .forms import MedicalHistoryForm
 from .notifications import send_appointment_notification
 from reportlab.lib import colors
@@ -428,6 +428,23 @@ def register_patient(request):
         if form.is_valid():
             patient = form.save()
 
+            # Record patient registration activity.
+            AuditLog.objects.create(
+                staff_user=request.user,
+                action="CREATE",
+                record_type="Patient",
+                record_id=str(patient.patient_id),
+                description=(
+                    f"Registered a new patient: "
+                    f"{patient.full_name}"
+                )
+            )
+
+            messages.success(
+                request,
+                "Patient registered successfully."
+            )
+
             return redirect(
                 "patient_epr_detail",
                 patient_id=patient.patient_id
@@ -441,7 +458,6 @@ def register_patient(request):
         "website/register_patient.html",
         {"form": form}
     )
-
 
 @staff_member_required
 def patient_epr_detail(request, patient_id):
@@ -487,7 +503,20 @@ def edit_patient(request, patient_id):
         )
 
         if form.is_valid():
+
             form.save()
+
+            # Record patient profile update.
+            AuditLog.objects.create(
+                staff_user=request.user,
+                action="UPDATE",
+                record_type="Patient",
+                record_id=str(patient.patient_id),
+                description=(
+                    f"Updated the profile of patient: "
+                    f"{patient.full_name}"
+                )
+            )
 
             messages.success(
                 request,
@@ -510,7 +539,7 @@ def edit_patient(request, patient_id):
             "patient": patient
         }
     )
-
+    
 @staff_member_required
 def add_medical_history(request, patient_id):
 
@@ -765,4 +794,3 @@ def export_patients_pdf(request):
     response.write(pdf)
 
     return response
-    

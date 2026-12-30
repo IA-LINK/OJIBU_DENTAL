@@ -3,6 +3,7 @@ import uuid
 
 from django.db import models
 
+from django.conf import settings
 
 class Patient(models.Model):
 
@@ -121,3 +122,56 @@ class Appointment(models.Model):
         ordering = ['appointment_date', 'appointment_time']
         verbose_name = 'Patient Appointment'
         verbose_name_plural = 'Patient Appointments'
+
+
+class AuditLog(models.Model):
+
+    ACTION_CHOICES = [
+        ('CREATE', 'Created'),
+        ('UPDATE', 'Updated'),
+        ('DELETE', 'Deleted'),
+        ('APPROVE', 'Approved'),
+        ('CANCEL', 'Cancelled'),
+        ('COMPLETE', 'Completed'),
+        ('LOGIN', 'Logged In'),
+        ('OTHER', 'Other'),
+    ]
+
+    staff_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='clinic_audit_logs'
+    )
+
+    action = models.CharField(
+        max_length=20,
+        choices=ACTION_CHOICES
+    )
+
+    record_type = models.CharField(
+        max_length=100
+    )
+
+    record_id = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    description = models.TextField()
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return (
+            f"{self.action} - {self.record_type} - "
+            f"{self.created_at}"
+        )
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Clinic Audit Log'
+        verbose_name_plural = 'Clinic Audit Logs'

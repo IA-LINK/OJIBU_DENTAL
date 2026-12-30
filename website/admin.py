@@ -1,9 +1,45 @@
 
 from django.contrib import admin, messages
-from .models import Appointment
 from .notifications import send_appointment_notification
-from .models import Patient
+from .models import Appointment, Patient, AuditLog
 
+@admin.register(AuditLog)
+class AuditLogAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'staff_user',
+        'action',
+        'record_type',
+        'record_id',
+        'description',
+        'created_at',
+    )
+
+    list_filter = (
+        'action',
+        'record_type',
+        'created_at',
+    )
+
+    search_fields = (
+        'staff_user__username',
+        'record_type',
+        'record_id',
+        'description',
+    )
+
+    readonly_fields = (
+        'staff_user',
+        'action',
+        'record_type',
+        'record_id',
+        'description',
+        'created_at',
+    )
+
+    ordering = ('-created_at',)
+
+    list_per_page = 30
 
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
