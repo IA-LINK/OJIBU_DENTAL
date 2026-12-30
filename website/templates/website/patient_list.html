@@ -137,6 +137,23 @@
     <h2>Patient Management</h2>
 
     <div class="card">
+    <h3>Export Patient Records</h3>
+
+    <p>
+        Download all registered patient records as a CSV file
+        that can be opened in Microsoft Excel.
+    </p>
+
+    <a
+        href="{% url 'export_patients_csv' %}"
+        class="reset-btn"
+        style="background: #087e8b;"
+    >
+        Export to CSV
+    </a>
+</div>
+
+    <div class="card">
         <h3>Patient Records Matching Your Filters</h3>
         <p class="count">{{ total_patients }}</p>
     </div>

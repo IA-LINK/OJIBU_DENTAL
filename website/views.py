@@ -1,4 +1,5 @@
-
+import csv
+from django.http import HttpResponse
 from datetime import timedelta
 
 from django.shortcuts import render, get_object_or_404, redirect
@@ -615,3 +616,46 @@ def delete_medical_history(request, patient_id, history_id):
         }
     )
 
+@staff_member_required
+def export_patients_csv(request):
+
+    patients = Patient.objects.annotate(
+        appointment_count=Count("appointments")
+    ).order_by("full_name")
+
+    response = HttpResponse(
+        content_type="text/csv"
+    )
+
+    response["Content-Disposition"] = (
+        'attachment; filename="ojibu_dental_patients.csv"'
+    )
+
+    writer = csv.writer(response)
+
+    # CSV column headings.
+    writer.writerow([
+        "Patient ID",
+        "Full Name",
+        "Email",
+        "Phone",
+        "Date of Birth",
+        "Address",
+        "Registration Date",
+        "Appointment Count",
+    ])
+
+    # Patient records.
+    for patient in patients:
+        writer.writerow([
+            patient.patient_id,
+            patient.full_name,
+            patient.email,
+            patient.phone,
+            patient.date_of_birth or "",
+            patient.address,
+            patient.created_at.strftime("%Y-%m-%d"),
+            patient.appointment_count,
+        ])
+
+    return response

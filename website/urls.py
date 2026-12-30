@@ -22,6 +22,11 @@ path(
     views.patient_list,
     name="patient_list"
 ),
+path(
+    "staff/patients/export/csv/",
+    views.export_patients_csv,
+    name="export_patients_csv"
+),
 
 path(
     "staff/patients/<str:email>/",
